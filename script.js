@@ -18,8 +18,8 @@ const statusBadge = document.querySelector("#status");
 const statusText = document.querySelector("#statusText");
 const climateScoreEl = document.querySelector("#climateScore");
 const climateStatusEl = document.querySelector("#climateStatus");
-const scoreCardEl = document.querySelector("#scoreCard");
-const scoreMarkerEl = document.querySelector("#scoreMarker");
+const scoreBarFillEl = document.querySelector("#scoreBarFill");
+const themeToggleBtn = document.querySelector("#themeToggle");
 
 const tempCanvas = document.querySelector("#tempChart");
 const humidityCanvas = document.querySelector("#humidityChart");
@@ -27,7 +27,45 @@ const airCanvas = document.querySelector("#airChart");
 
 let hasInitialRender = false;
 
-// Update Status Pill
+// Theme Palettes for Charts
+function getThemePalette() {
+    const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+    return isDark
+        ? {
+              grid: "#27272a",
+              tick: "#71717a",
+              legend: "#a1a1aa",
+              refLine: "#52525b",
+              tooltipBg: "#18181b",
+              tooltipTitle: "#f4f4f5",
+              tooltipBody: "#d4d4d8",
+              tooltipBorder: "#3f3f46",
+              tempLine: "#2dd4bf",
+              tempFill: "rgba(45, 212, 191, 0.08)",
+              humLine: "#60a5fa",
+              humFill: "rgba(96, 165, 250, 0.08)",
+              airLine: "#fb923c",
+              airFill: "rgba(251, 146, 60, 0.08)"
+          }
+        : {
+              grid: "#f1f1f4",
+              tick: "#71717a",
+              legend: "#52525b",
+              refLine: "#a1a1aa",
+              tooltipBg: "#18181b",
+              tooltipTitle: "#fafafa",
+              tooltipBody: "#e4e4e7",
+              tooltipBorder: "#27272a",
+              tempLine: "#0d9488",
+              tempFill: "rgba(13, 148, 136, 0.07)",
+              humLine: "#2563eb",
+              humFill: "rgba(37, 99, 235, 0.07)",
+              airLine: "#ea580c",
+              airFill: "rgba(234, 88, 12, 0.07)"
+          };
+}
+
+// Update Status Indicator
 function setSystemStatus(state, message) {
     statusBadge.classList.remove(
         "status--loading",
@@ -62,8 +100,10 @@ function formatLastSeen(date) {
     return `${dateStr}, ${timeStr}`;
 }
 
-// Shared Chart.js Factory (Clean High-Contrast Light Telemetry Style)
+// Shared Chart.js Factory
 function createTelemetryChart(canvas, config) {
+    const p = getThemePalette();
+
     return new Chart(canvas, {
         type: "line",
         data: {
@@ -72,9 +112,9 @@ function createTelemetryChart(canvas, config) {
                 {
                     label: config.refLabel,
                     data: [],
-                    borderColor: "#15803d",
-                    borderWidth: 1.6,
-                    borderDash: [5, 4],
+                    borderColor: p.refLine,
+                    borderWidth: 1.4,
+                    borderDash: [4, 4],
                     pointRadius: 0,
                     pointHoverRadius: 0,
                     fill: false
@@ -82,14 +122,13 @@ function createTelemetryChart(canvas, config) {
                 {
                     label: config.actualLabel,
                     data: [],
-                    borderColor: config.lineColor,
-                    backgroundColor: config.fillColor,
-                    borderWidth: 2.25,
-                    pointRadius: 2.8,
-                    pointHoverRadius: 5,
-                    pointBackgroundColor: "#ffffff",
-                    pointBorderColor: config.lineColor,
-                    pointBorderWidth: 2,
+                    borderColor: p[config.lineKey],
+                    backgroundColor: p[config.fillKey],
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    pointHoverRadius: 4.5,
+                    pointHoverBackgroundColor: p[config.lineKey],
+                    pointHoverBorderWidth: 0,
                     tension: 0.25,
                     fill: true,
                     spanGaps: true
@@ -108,23 +147,23 @@ function createTelemetryChart(canvas, config) {
                     position: "top",
                     align: "end",
                     labels: {
-                        color: "#3f5961",
+                        color: p.legend,
                         usePointStyle: true,
                         pointStyle: "line",
-                        boxWidth: 18,
+                        boxWidth: 16,
                         padding: 12,
                         font: {
-                            family: "Plus Jakarta Sans, system-ui, sans-serif",
-                            size: 11.5,
-                            weight: "600"
+                            family: "Inter, system-ui, sans-serif",
+                            size: 12,
+                            weight: "500"
                         }
                     }
                 },
                 tooltip: {
-                    backgroundColor: "#0b3640",
-                    titleColor: "#ffffff",
-                    bodyColor: "#e2ecee",
-                    borderColor: "#155e6e",
+                    backgroundColor: p.tooltipBg,
+                    titleColor: p.tooltipTitle,
+                    bodyColor: p.tooltipBody,
+                    borderColor: p.tooltipBorder,
                     borderWidth: 1,
                     padding: 10,
                     cornerRadius: 6,
@@ -151,31 +190,29 @@ function createTelemetryChart(canvas, config) {
                     suggestedMax: config.suggestedMax,
                     ticks: {
                         stepSize: config.stepSize,
-                        color: "#5b737b",
+                        color: p.tick,
                         font: {
-                            family: "IBM Plex Mono, monospace",
-                            size: 11
+                            family: "Inter, system-ui, sans-serif",
+                            size: 11.5
                         }
                     },
                     grid: {
-                        color: "#e6eeef",
-                        drawBorder: false
+                        color: p.grid
                     },
                     border: { display: false }
                 },
                 x: {
                     ticks: {
-                        color: "#5b737b",
-                        maxTicksLimit: 5,
+                        color: p.tick,
+                        maxTicksLimit: 6,
                         maxRotation: 0,
                         font: {
-                            family: "IBM Plex Mono, monospace",
-                            size: 10.5
+                            family: "Inter, system-ui, sans-serif",
+                            size: 11
                         }
                     },
                     grid: {
-                        color: "#f0f4f5",
-                        drawBorder: false
+                        display: false
                     },
                     border: { display: false }
                 }
@@ -185,40 +222,81 @@ function createTelemetryChart(canvas, config) {
 }
 
 // Initialize Charts
-const tempChart = createTelemetryChart(tempCanvas, {
-    refLabel: "Ideal (24°C)",
-    actualLabel: "Actual Temp",
-    lineColor: "#0f766e",
-    fillColor: "rgba(15, 118, 110, 0.08)",
-    suggestedMin: 15,
-    suggestedMax: 35,
-    stepSize: 5,
-    unit: " °C",
-    decimals: 1
-});
+const chartSpecs = [
+    {
+        canvas: tempCanvas,
+        refLabel: "Ideal (24°C)",
+        actualLabel: "Actual",
+        lineKey: "tempLine",
+        fillKey: "tempFill",
+        suggestedMin: 15,
+        suggestedMax: 35,
+        stepSize: 5,
+        unit: " °C",
+        decimals: 1
+    },
+    {
+        canvas: humidityCanvas,
+        refLabel: "Ideal (50%)",
+        actualLabel: "Actual",
+        lineKey: "humLine",
+        fillKey: "humFill",
+        min: 0,
+        max: 100,
+        stepSize: 20,
+        unit: "%",
+        decimals: 1
+    },
+    {
+        canvas: airCanvas,
+        refLabel: "Clean Ref (400)",
+        actualLabel: "MQ-2",
+        lineKey: "airLine",
+        fillKey: "airFill",
+        min: 0,
+        max: 4095,
+        stepSize: 1000,
+        unit: " ADC",
+        decimals: 0
+    }
+];
 
-const humidityChart = createTelemetryChart(humidityCanvas, {
-    refLabel: "Ideal (50%)",
-    actualLabel: "Actual Humidity",
-    lineColor: "#1d6fa5",
-    fillColor: "rgba(29, 111, 165, 0.08)",
-    min: 0,
-    max: 100,
-    stepSize: 20,
-    unit: "%",
-    decimals: 1
-});
+const [tempChart, humidityChart, airChart] = chartSpecs.map((spec) =>
+    createTelemetryChart(spec.canvas, spec)
+);
 
-const airChart = createTelemetryChart(airCanvas, {
-    refLabel: "Clean Ref (400)",
-    actualLabel: "MQ-2 Reading",
-    lineColor: "#c84b31",
-    fillColor: "rgba(200, 75, 49, 0.08)",
-    min: 0,
-    max: 4095,
-    stepSize: 1000,
-    unit: " ADC",
-    decimals: 0
+// Sync Chart Colors When Theme Toggles
+function applyThemeToCharts() {
+    const p = getThemePalette();
+    const charts = [tempChart, humidityChart, airChart];
+
+    charts.forEach((chart, idx) => {
+        const spec = chartSpecs[idx];
+        chart.data.datasets[0].borderColor = p.refLine;
+        chart.data.datasets[1].borderColor = p[spec.lineKey];
+        chart.data.datasets[1].backgroundColor = p[spec.fillKey];
+        chart.data.datasets[1].pointHoverBackgroundColor = p[spec.lineKey];
+
+        chart.options.plugins.legend.labels.color = p.legend;
+        chart.options.plugins.tooltip.backgroundColor = p.tooltipBg;
+        chart.options.plugins.tooltip.titleColor = p.tooltipTitle;
+        chart.options.plugins.tooltip.bodyColor = p.tooltipBody;
+        chart.options.plugins.tooltip.borderColor = p.tooltipBorder;
+
+        chart.options.scales.y.ticks.color = p.tick;
+        chart.options.scales.y.grid.color = p.grid;
+        chart.options.scales.x.ticks.color = p.tick;
+
+        chart.update("none");
+    });
+}
+
+themeToggleBtn.addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme") || "light";
+    const next = current === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    localStorage.setItem("ccs-theme", next);
+    applyThemeToCharts();
 });
 
 // Original Weighted Comfort Scoring Model
@@ -268,25 +346,20 @@ function updateClimateScore(temp, humidity, air) {
 
     const finalScore = Math.round(weightedSum / totalWeight);
     climateScoreEl.textContent = `${finalScore}/100`;
-    scoreMarkerEl.style.left = `${finalScore}%`;
-
-    scoreCardEl.classList.remove("score--good", "score--moderate", "score--poor");
+    scoreBarFillEl.style.width = `${finalScore}%`;
 
     if (finalScore >= 75) {
-        scoreCardEl.classList.add("score--good");
-        climateScoreEl.style.color = "#15803d";
+        climateScoreEl.style.color = "var(--good)";
+        scoreBarFillEl.style.backgroundColor = "var(--good)";
         climateStatusEl.textContent = "Comfortable — Ideal campus conditions";
-        climateStatusEl.style.color = "#15803d";
     } else if (finalScore >= 50) {
-        scoreCardEl.classList.add("score--moderate");
-        climateScoreEl.style.color = "#b45309";
+        climateScoreEl.style.color = "var(--moderate)";
+        scoreBarFillEl.style.backgroundColor = "var(--moderate)";
         climateStatusEl.textContent = "Moderate — Slightly outside ideal range";
-        climateStatusEl.style.color = "#b45309";
     } else {
-        scoreCardEl.classList.add("score--poor");
-        climateScoreEl.style.color = "#b91c1c";
+        climateScoreEl.style.color = "var(--poor)";
+        scoreBarFillEl.style.backgroundColor = "var(--poor)";
         climateStatusEl.textContent = "Poor — Uncomfortable environment detected";
-        climateStatusEl.style.color = "#b91c1c";
     }
 }
 
@@ -309,7 +382,7 @@ function parseNumericReading(rawValue) {
 // Fetch Live Telemetry from ThingSpeak
 async function getSensorData() {
     if (CHANNEL_ID === "YOUR_CHANNEL_ID") {
-        setSystemStatus("warning", "SETUP REQUIRED (Add Channel ID)");
+        setSystemStatus("warning", "Setup required");
         return;
     }
 
@@ -327,7 +400,7 @@ async function getSensorData() {
         const feeds = payload.feeds || [];
 
         if (feeds.length === 0) {
-            setSystemStatus("warning", "WAITING FOR FIRST UPLOAD");
+            setSystemStatus("warning", "Waiting for first upload");
             return;
         }
 
@@ -356,7 +429,7 @@ async function getSensorData() {
         const latestHumidity = latestDht.humidity;
         const latestAir = parseNumericReading(latest.field3);
 
-        // Update KPI Cards
+        // Update Metrics
         tempValue.textContent = latestTemp === null ? "--" : latestTemp.toFixed(1);
         humidityValue.textContent = latestHumidity === null ? "--" : latestHumidity.toFixed(1);
         airQualityValue.textContent = latestAir === null ? "--" : Math.round(latestAir);
@@ -393,13 +466,13 @@ async function getSensorData() {
         const secondsAgo = Math.floor((Date.now() - lastUpdate.getTime()) / 1000);
 
         if (secondsAgo <= ONLINE_THRESHOLD_SEC) {
-            setSystemStatus("online", `SYSTEM ONLINE • ${formatLastSeen(lastUpdate)}`);
+            setSystemStatus("online", `Online · ${formatLastSeen(lastUpdate)}`);
         } else {
-            setSystemStatus("offline", `SYSTEM OFFLINE • Last seen ${formatLastSeen(lastUpdate)}`);
+            setSystemStatus("offline", `Offline · Last seen ${formatLastSeen(lastUpdate)}`);
         }
     } catch (error) {
         console.error("Failed to fetch ThingSpeak data:", error);
-        setSystemStatus("offline", "SYSTEM OFFLINE • Connection error");
+        setSystemStatus("offline", "Offline · Connection error");
     } finally {
         clearTimeout(timeoutId);
     }
