@@ -52,9 +52,9 @@ const tempChart = new Chart(tempCanvas, {
         },
         scales: {
             y: {
-                min: 0,
-                max: 45,
-                ticks: { stepSize: 5, color: "#8fa8c9" },
+                min: 10,
+                max: 35,
+                ticks: { stepSize: 1, color: "#8fa8c9" },
                 grid: { display: true, color: "#233958" }
             },
             x: {
