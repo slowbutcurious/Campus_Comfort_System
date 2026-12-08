@@ -1,13 +1,13 @@
-// ================= THINGSPEAK CONFIG =================
-const CHANNEL_ID = "3613994"; // Paste your numeric ThingSpeak Channel ID
-const READ_API_KEY = "TRGANWKQ7WBN2YUT";              // Leave blank if channel is Public; paste Read Key if Private
-const RESULTS_COUNT = 20;             // Number of recent readings plotted on the charts
-const REFRESH_MS = 20000;             // Poll every 20 seconds (matches ESP32 upload interval)
+// Think-Speak
+const CHANNEL_ID = "3613994"; 
+const READ_API_KEY = "TRGANWKQ7WBN2YUT";            
+const RESULTS_COUNT = 20;             
+const REFRESH_MS = 20000;
 
 const IDEAL_TEMP = 24;
 const IDEAL_HUMIDITY = 50;
-const AIR_REFERENCE = 400;            // Clean-air MQ-2 baseline (update after checking room air)
-// =====================================================
+const AIR_REFERENCE = 400;          
+
 
 const tempValue = document.querySelector("#temp");
 const humidityValue = document.querySelector("#humidity");
@@ -151,7 +151,7 @@ const airChart = new Chart(airCanvas, {
     }
 });
 
-// ================= SCORING FUNCTIONS =================
+// Score
 function getTemperatureScore(temp) {
     const difference = Math.abs(temp - IDEAL_TEMP);
 
@@ -214,7 +214,7 @@ function updateClimateScore(temp, humidity, air) {
     }
 }
 
-// ================= THINGSPEAK FETCH =================
+// Data-Fetch
 async function getSensorData() {
     if (CHANNEL_ID === "YOUR_CHANNEL_ID") {
         statusElement.textContent = "● SETUP REQUIRED (Add Channel ID)";

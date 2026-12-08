@@ -167,9 +167,31 @@ section > div span {
 }
 .chart-card {
     grid-column: span 1;
-    height: 280px;
+    height: 300px;
     padding: 22px;
     background: #0b1224;
     border: 1px solid #233958;
     border-radius: 14px;
+}
+#climateStatus {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+    margin-top: 10px;
+    color: var(--muted);
+}
+
+.chart-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.chart-card h3 {
+    margin-bottom: 12px;
+}
+
+.chart-card canvas {
+    flex: 1;
+    min-height: 0;
 }
