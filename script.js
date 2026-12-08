@@ -1,4 +1,4 @@
-// ThingSpeak Configuration
+// ThingSpeak Configuration (Real ESP32-S2 Hardware Feed)
 const CHANNEL_ID = "3613994";
 const READ_API_KEY = "TRGANWKQ7WBN2YUT";
 const RESULTS_COUNT = 20;
@@ -19,18 +19,15 @@ const statusText = document.querySelector("#statusText");
 const climateScoreEl = document.querySelector("#climateScore");
 const climateStatusEl = document.querySelector("#climateStatus");
 const scoreCardEl = document.querySelector("#scoreCard");
-const scoreBarFillEl = document.querySelector("#scoreBarFill");
-const scoreRingProgressEl = document.querySelector("#scoreRingProgress");
-const scoreRingValueEl = document.querySelector("#scoreRingValue");
+const scoreMarkerEl = document.querySelector("#scoreMarker");
 
 const tempCanvas = document.querySelector("#tempChart");
 const humidityCanvas = document.querySelector("#humidityChart");
 const airCanvas = document.querySelector("#airChart");
 
-const RING_CIRCUMFERENCE = 2 * Math.PI * 50; // r = 50
 let hasInitialRender = false;
 
-// Status Badge Helper
+// Update Status Pill
 function setSystemStatus(state, message) {
     statusBadge.classList.remove(
         "status--loading",
@@ -42,7 +39,7 @@ function setSystemStatus(state, message) {
     statusText.textContent = message;
 }
 
-// Format Last Seen Timestamp Cleanly
+// Format Last Seen Timestamp
 function formatLastSeen(date) {
     const now = new Date();
     const isSameDay =
@@ -65,19 +62,8 @@ function formatLastSeen(date) {
     return `${dateStr}, ${timeStr}`;
 }
 
-// Create Subtle Area Gradient for Actual Line
-function createAreaGradient(canvas, rgbaTop, rgbaBottom) {
-    const ctx = canvas.getContext("2d");
-    const gradient = ctx.createLinearGradient(0, 0, 0, 260);
-    gradient.addColorStop(0, rgbaTop);
-    gradient.addColorStop(1, rgbaBottom);
-    return gradient;
-}
-
-// Shared Chart Factory
+// Shared Chart.js Factory (Clean High-Contrast Light Telemetry Style)
 function createTelemetryChart(canvas, config) {
-    const gradient = createAreaGradient(canvas, config.fillTop, config.fillBottom);
-
     return new Chart(canvas, {
         type: "line",
         data: {
@@ -86,9 +72,9 @@ function createTelemetryChart(canvas, config) {
                 {
                     label: config.refLabel,
                     data: [],
-                    borderColor: "#22c55e",
-                    borderWidth: 1.75,
-                    borderDash: [6, 4],
+                    borderColor: "#15803d",
+                    borderWidth: 1.6,
+                    borderDash: [5, 4],
                     pointRadius: 0,
                     pointHoverRadius: 0,
                     fill: false
@@ -97,14 +83,14 @@ function createTelemetryChart(canvas, config) {
                     label: config.actualLabel,
                     data: [],
                     borderColor: config.lineColor,
-                    backgroundColor: gradient,
-                    borderWidth: 2.5,
-                    pointRadius: 3,
+                    backgroundColor: config.fillColor,
+                    borderWidth: 2.25,
+                    pointRadius: 2.8,
                     pointHoverRadius: 5,
-                    pointBackgroundColor: config.lineColor,
-                    pointBorderColor: "#050816",
-                    pointBorderWidth: 1.5,
-                    tension: 0.32,
+                    pointBackgroundColor: "#ffffff",
+                    pointBorderColor: config.lineColor,
+                    pointBorderWidth: 2,
+                    tension: 0.25,
                     fill: true,
                     spanGaps: true
                 }
@@ -122,26 +108,26 @@ function createTelemetryChart(canvas, config) {
                     position: "top",
                     align: "end",
                     labels: {
-                        color: "#9db4d4",
+                        color: "#3f5961",
                         usePointStyle: true,
                         pointStyle: "line",
                         boxWidth: 18,
-                        padding: 14,
+                        padding: 12,
                         font: {
-                            family: "Inter, system-ui, sans-serif",
+                            family: "Plus Jakarta Sans, system-ui, sans-serif",
                             size: 11.5,
-                            weight: "500"
+                            weight: "600"
                         }
                     }
                 },
                 tooltip: {
-                    backgroundColor: "rgba(9, 17, 36, 0.96)",
-                    titleColor: "#f1f5ff",
-                    bodyColor: "#cbd5e1",
-                    borderColor: "rgba(0, 229, 255, 0.35)",
+                    backgroundColor: "#0b3640",
+                    titleColor: "#ffffff",
+                    bodyColor: "#e2ecee",
+                    borderColor: "#155e6e",
                     borderWidth: 1,
                     padding: 10,
-                    cornerRadius: 8,
+                    cornerRadius: 6,
                     displayColors: true,
                     callbacks: {
                         label(ctx) {
@@ -165,30 +151,30 @@ function createTelemetryChart(canvas, config) {
                     suggestedMax: config.suggestedMax,
                     ticks: {
                         stepSize: config.stepSize,
-                        color: "#7f99bd",
+                        color: "#5b737b",
                         font: {
-                            family: "JetBrains Mono, monospace",
+                            family: "IBM Plex Mono, monospace",
                             size: 11
                         }
                     },
                     grid: {
-                        color: "rgba(56, 102, 160, 0.18)",
+                        color: "#e6eeef",
                         drawBorder: false
                     },
                     border: { display: false }
                 },
                 x: {
                     ticks: {
-                        color: "#7f99bd",
+                        color: "#5b737b",
                         maxTicksLimit: 5,
                         maxRotation: 0,
                         font: {
-                            family: "JetBrains Mono, monospace",
+                            family: "IBM Plex Mono, monospace",
                             size: 10.5
                         }
                     },
                     grid: {
-                        color: "rgba(56, 102, 160, 0.1)",
+                        color: "#f0f4f5",
                         drawBorder: false
                     },
                     border: { display: false }
@@ -200,11 +186,10 @@ function createTelemetryChart(canvas, config) {
 
 // Initialize Charts
 const tempChart = createTelemetryChart(tempCanvas, {
-    refLabel: "Ideal Temp (24°C)",
+    refLabel: "Ideal (24°C)",
     actualLabel: "Actual Temp",
-    lineColor: "#00e5ff",
-    fillTop: "rgba(0, 229, 255, 0.22)",
-    fillBottom: "rgba(0, 229, 255, 0.0)",
+    lineColor: "#0f766e",
+    fillColor: "rgba(15, 118, 110, 0.08)",
     suggestedMin: 15,
     suggestedMax: 35,
     stepSize: 5,
@@ -213,11 +198,10 @@ const tempChart = createTelemetryChart(tempCanvas, {
 });
 
 const humidityChart = createTelemetryChart(humidityCanvas, {
-    refLabel: "Ideal Humidity (50%)",
+    refLabel: "Ideal (50%)",
     actualLabel: "Actual Humidity",
-    lineColor: "#38bdf8",
-    fillTop: "rgba(56, 189, 248, 0.22)",
-    fillBottom: "rgba(56, 189, 248, 0.0)",
+    lineColor: "#1d6fa5",
+    fillColor: "rgba(29, 111, 165, 0.08)",
     min: 0,
     max: 100,
     stepSize: 20,
@@ -226,11 +210,10 @@ const humidityChart = createTelemetryChart(humidityCanvas, {
 });
 
 const airChart = createTelemetryChart(airCanvas, {
-    refLabel: "Clean Air Ref (400)",
+    refLabel: "Clean Ref (400)",
     actualLabel: "MQ-2 Reading",
-    lineColor: "#fb7185",
-    fillTop: "rgba(251, 113, 133, 0.22)",
-    fillBottom: "rgba(251, 113, 133, 0.0)",
+    lineColor: "#c84b31",
+    fillColor: "rgba(200, 75, 49, 0.08)",
     min: 0,
     max: 4095,
     stepSize: 1000,
@@ -238,7 +221,7 @@ const airChart = createTelemetryChart(airCanvas, {
     decimals: 0
 });
 
-// Scoring Functions (Original Weighted Comfort Model)
+// Original Weighted Comfort Scoring Model
 function getTemperatureScore(temp) {
     const difference = Math.abs(temp - IDEAL_TEMP);
 
@@ -285,27 +268,26 @@ function updateClimateScore(temp, humidity, air) {
 
     const finalScore = Math.round(weightedSum / totalWeight);
     climateScoreEl.textContent = `${finalScore}/100`;
-    scoreRingValueEl.textContent = finalScore;
+    scoreMarkerEl.style.left = `${finalScore}%`;
 
-    let accentColor = "#f87171";
-    let statusMessage = "Poor — Uncomfortable environment detected";
+    scoreCardEl.classList.remove("score--good", "score--moderate", "score--poor");
 
     if (finalScore >= 75) {
-        accentColor = "#22c55e";
-        statusMessage = "Comfortable — Ideal campus conditions";
+        scoreCardEl.classList.add("score--good");
+        climateScoreEl.style.color = "#15803d";
+        climateStatusEl.textContent = "Comfortable — Ideal campus conditions";
+        climateStatusEl.style.color = "#15803d";
     } else if (finalScore >= 50) {
-        accentColor = "#facc15";
-        statusMessage = "Moderate — Slightly outside ideal range";
+        scoreCardEl.classList.add("score--moderate");
+        climateScoreEl.style.color = "#b45309";
+        climateStatusEl.textContent = "Moderate — Slightly outside ideal range";
+        climateStatusEl.style.color = "#b45309";
+    } else {
+        scoreCardEl.classList.add("score--poor");
+        climateScoreEl.style.color = "#b91c1c";
+        climateStatusEl.textContent = "Poor — Uncomfortable environment detected";
+        climateStatusEl.style.color = "#b91c1c";
     }
-
-    scoreCardEl.style.setProperty("--score-accent", accentColor);
-    climateScoreEl.style.color = accentColor;
-    climateStatusEl.textContent = statusMessage;
-    climateStatusEl.style.color = accentColor;
-
-    scoreBarFillEl.style.width = `${finalScore}%`;
-    const offset = RING_CIRCUMFERENCE * (1 - finalScore / 100);
-    scoreRingProgressEl.style.strokeDashoffset = offset;
 }
 
 // Parse DHT22 Pair (ESP32 sends 0.0 for both temp & humidity when DHT22 read fails)
@@ -386,7 +368,7 @@ async function getSensorData() {
             latestAir === null ? NaN : latestAir
         );
 
-        // Update All 3 Charts
+        // Update Charts
         const updateMode = hasInitialRender ? "none" : undefined;
 
         tempChart.data.labels = labels;
@@ -406,7 +388,7 @@ async function getSensorData() {
 
         hasInitialRender = true;
 
-        // Determine Live Online / Offline Status
+        // Live Online / Offline Status
         const lastUpdate = new Date(latest.created_at);
         const secondsAgo = Math.floor((Date.now() - lastUpdate.getTime()) / 1000);
 
