@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<head>
+    <link rel="stylesheet" href="style3.css">
+    <title>Smart Campus Comfort Dashboard</title>
+</head>
+<body>
+    <header>
+        <h1>AI-Based Smart Campus Comfort and Pollution Mapping System</h1>
+        <p>
+        Your campus, at a glance. Explore live environmental readings,
+        discover comfort levels across campus, and see how each location
+        measures up.
+        </p>
+        <span id="status"></span>
+    </header>
+    <main>
+        <section>
+            <h2>Environmental Readings</h2>
+            <div>
+                <h3>TEMPERATURE</h3>
+                <p id="temp">--</p>
+                <span id="unit1">°C</span>
+            </div>
+            <div>
+                <h3>HUMIDITY</h3>
+                <p id="humidity">--</p>
+                <span id="unit2">%</span>
+            </div>
+            <div>
+                <h3>AIR QUALITY(MQ-2)</h3>
+                <p id="airquality">--</p>
+            </div>
+            <div class="chart-card">
+            <h3>TEMPERATURE — IDEAL VS ACTUAL</h3>
+            <canvas id="tempChart"></canvas>
+            </div>
+            <div class="chart-card">
+            <h3>HUMIDITY — IDEAL VS ACTUAL</h3>
+            <canvas id="humidityChart"></canvas>
+            </div>
+
+           <div class="chart-card">
+           <h3>AIR QUALITY — REFERENCE VS ACTUAL</h3>
+           <canvas id="airChart"></canvas>
+           </div>
+           <div>
+            <h3>CLIMATE SCORE</h3>
+            <p id="climateScore">--/100</p>
+            <p id="climateStatus">Waiting for sensor data.</p>
+        
+           </div>
+            
+            
+
+        </section>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
