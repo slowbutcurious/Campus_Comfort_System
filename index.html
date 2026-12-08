@@ -1,61 +1,148 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Live IoT environmental telemetry and comfort scoring dashboard for Smart Campus monitoring.">
     <title>Smart Campus Comfort Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050816'/%3E%3Cpath d='M6 17h4l3-7 5 14 3-7h5' fill='none' stroke='%2300e5ff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <h1>AI-Based Smart Campus Comfort and Pollution Mapping System</h1>
-        <p>
-        Your campus, at a glance. Explore live environmental readings,
-        discover comfort levels across campus, and see how each location
-        measures up.
-        </p>
-        <span id="status"></span>
+    <header class="dashboard-header">
+        <div class="header-content">
+            <h1>AI-Based Smart Campus Comfort and Pollution Mapping System</h1>
+            <p class="header-subtitle">
+                Your campus, at a glance. Explore live environmental readings,
+                discover comfort levels across campus, and see how each location
+                measures up.
+            </p>
+        </div>
+        <div id="status" class="status-badge status--loading" role="status" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">CONNECTING TO SENSOR...</span>
+        </div>
     </header>
-    <main>
-        <section>
-            <h2>Environmental Readings</h2>
-            <div>
-                <h3>TEMPERATURE</h3>
-                <p id="temp">--</p>
-                <span id="unit1">°C</span>
-            </div>
-            <div>
-                <h3>HUMIDITY</h3>
-                <p id="humidity">--</p>
-                <span id="unit2">%</span>
-            </div>
-            <div>
-                <h3>AIR QUALITY(MQ-2)</h3>
-                <p id="airquality">--</p>
-            </div>
-            <div class="chart-card">
-            <h3>TEMPERATURE — IDEAL VS ACTUAL</h3>
-            <canvas id="tempChart"></canvas>
-            </div>
-            <div class="chart-card">
-            <h3>HUMIDITY — IDEAL VS ACTUAL</h3>
-            <canvas id="humidityChart"></canvas>
-            </div>
 
-           <div class="chart-card">
-           <h3>AIR QUALITY — REFERENCE VS ACTUAL</h3>
-           <canvas id="airChart"></canvas>
-           </div>
-           <div>
-            <h3>CLIMATE SCORE</h3>
-            <p id="climateScore">--/100</p>
-            <p id="climateStatus">Waiting for sensor data.</p>
-        
-           </div>
-            
-            
+    <main class="dashboard-main">
+        <section class="dashboard-grid" aria-labelledby="readings-heading">
+            <h2 id="readings-heading" class="section-heading">Environmental Readings</h2>
 
+            <article class="card sensor-card sensor-card--temp">
+                <div class="card-header">
+                    <h3>TEMPERATURE</h3>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <p id="temp" class="metric-value">--</p>
+                    <span id="unit1" class="metric-unit">°C</span>
+                </div>
+                <div class="metric-meta">Ideal target: 24 °C</div>
+            </article>
+
+            <article class="card sensor-card sensor-card--humidity">
+                <div class="card-header">
+                    <h3>HUMIDITY</h3>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <p id="humidity" class="metric-value">--</p>
+                    <span id="unit2" class="metric-unit">%</span>
+                </div>
+                <div class="metric-meta">Ideal target: 50 %</div>
+            </article>
+
+            <article class="card sensor-card sensor-card--air">
+                <div class="card-header">
+                    <h3>AIR QUALITY (MQ-2)</h3>
+                    <span class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/>
+                        </svg>
+                    </span>
+                </div>
+                <div class="metric-row">
+                    <p id="airquality" class="metric-value">--</p>
+                    <span id="unit3" class="metric-unit">ADC</span>
+                </div>
+                <div class="metric-meta">Clean air reference: ≤ 400</div>
+            </article>
+
+            <article class="card chart-card">
+                <div class="chart-header">
+                    <h3>TEMPERATURE — IDEAL VS ACTUAL</h3>
+                    <span class="chart-unit-tag">°C</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="tempChart" aria-label="Temperature Ideal versus Actual line chart"></canvas>
+                </div>
+            </article>
+
+            <article class="card chart-card">
+                <div class="chart-header">
+                    <h3>HUMIDITY — IDEAL VS ACTUAL</h3>
+                    <span class="chart-unit-tag">% RH</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="humidityChart" aria-label="Humidity Ideal versus Actual line chart"></canvas>
+                </div>
+            </article>
+
+            <article class="card chart-card">
+                <div class="chart-header">
+                    <h3>AIR QUALITY — REFERENCE VS ACTUAL</h3>
+                    <span class="chart-unit-tag">MQ-2 ADC</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="airChart" aria-label="Air Quality Reference versus Actual line chart"></canvas>
+                </div>
+            </article>
+
+            <article class="card score-card" id="scoreCard">
+                <div class="score-info">
+                    <h3>CLIMATE SCORE</h3>
+                    <div class="score-headline">
+                        <p id="climateScore" class="score-value">--/100</p>
+                        <p id="climateStatus" class="score-status">Waiting for sensor data.</p>
+                    </div>
+                    <div class="score-bar-container" aria-hidden="true">
+                        <div class="score-bar-track">
+                            <div id="scoreBarFill" class="score-bar-fill"></div>
+                        </div>
+                        <div class="score-bar-scale">
+                            <span>0 • Poor</span>
+                            <span>50 • Moderate</span>
+                            <span>75 • Comfortable</span>
+                            <span>100</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="score-gauge" aria-hidden="true">
+                    <svg viewBox="0 0 120 120" class="gauge-svg">
+                        <circle class="gauge-track" cx="60" cy="60" r="50"></circle>
+                        <circle id="scoreRingProgress" class="gauge-progress" cx="60" cy="60" r="50"></circle>
+                    </svg>
+                    <div class="gauge-center">
+                        <span id="scoreRingValue">--</span>
+                        <small>INDEX</small>
+                    </div>
+                </div>
+            </article>
         </section>
     </main>
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>
+</html>
