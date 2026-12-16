@@ -1,61 +1,123 @@
 <!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="style.css">
+    <meta name="description" content="Live environmental readings and comfort index for the Smart Campus Comfort and Pollution Mapping System.">
     <title>Smart Campus Comfort Dashboard</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318181b'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%2310b981'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <script>
+        (function () {
+            var saved = localStorage.getItem("ccs-theme");
+            var preferred = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", saved || preferred);
+        })();
+    </script>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <header>
-        <h1>AI-Based Smart Campus Comfort and Pollution Mapping System</h1>
-        <p>
-        Your campus, at a glance. Explore live environmental readings,
-        discover comfort levels across campus, and see how each location
-        measures up.
-        </p>
-        <span id="status"></span>
-    </header>
-    <main>
-        <section>
-            <h2>Environmental Readings</h2>
-            <div>
-                <h3>TEMPERATURE</h3>
-                <p id="temp">--</p>
-                <span id="unit1">°C</span>
+    <div class="container">
+        <header class="topbar">
+            <div class="topbar-title">
+                <h1>AI-Based Smart Campus Comfort and Pollution Mapping System</h1>
+                <p>Live environmental readings, comfort score, and sensor trends across campus.</p>
             </div>
-            <div>
-                <h3>HUMIDITY</h3>
-                <p id="humidity">--</p>
-                <span id="unit2">%</span>
+            <div class="topbar-actions">
+                <div id="status" class="status status--loading" role="status" aria-live="polite">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="statusText">Connecting...</span>
+                </div>
+                <button id="themeToggle" class="theme-btn" type="button" aria-label="Toggle dark and light mode" title="Toggle theme">
+                    <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"></path>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
             </div>
-            <div>
-                <h3>AIR QUALITY(MQ-2)</h3>
-                <p id="airquality">--</p>
-            </div>
-            <div class="chart-card">
-            <h3>TEMPERATURE — IDEAL VS ACTUAL</h3>
-            <canvas id="tempChart"></canvas>
-            </div>
-            <div class="chart-card">
-            <h3>HUMIDITY — IDEAL VS ACTUAL</h3>
-            <canvas id="humidityChart"></canvas>
-            </div>
+        </header>
 
-           <div class="chart-card">
-           <h3>AIR QUALITY — REFERENCE VS ACTUAL</h3>
-           <canvas id="airChart"></canvas>
-           </div>
-           <div>
-            <h3>CLIMATE SCORE</h3>
-            <p id="climateScore">--/100</p>
-            <p id="climateStatus">Waiting for sensor data.</p>
-        
-           </div>
-            
-            
+        <main>
+            <section class="metrics-strip" aria-label="Environmental Readings">
+                <div class="metric">
+                    <span class="metric-label">Temperature</span>
+                    <div class="metric-value-row">
+                        <span id="temp" class="metric-value">--</span>
+                        <span id="unit1" class="metric-unit">&deg;C</span>
+                    </div>
+                    <span class="metric-sub">Ideal 24 &deg;C</span>
+                </div>
 
-        </section>
-    </main>
+                <div class="metric">
+                    <span class="metric-label">Humidity</span>
+                    <div class="metric-value-row">
+                        <span id="humidity" class="metric-value">--</span>
+                        <span id="unit2" class="metric-unit">%</span>
+                    </div>
+                    <span class="metric-sub">Ideal 50%</span>
+                </div>
+
+                <div class="metric">
+                    <span class="metric-label">Air Quality (MQ-2)</span>
+                    <div class="metric-value-row">
+                        <span id="airquality" class="metric-value">--</span>
+                        <span id="unit3" class="metric-unit">ADC</span>
+                    </div>
+                    <span class="metric-sub">Clean ref &le; 400</span>
+                </div>
+
+                <div class="metric metric--score" id="scoreCard">
+                    <span class="metric-label">Climate Score</span>
+                    <div class="metric-value-row">
+                        <span id="climateScore" class="metric-value">--/100</span>
+                    </div>
+                    <span id="climateStatus" class="metric-sub">Waiting for sensor data</span>
+                    <div class="score-bar" aria-hidden="true">
+                        <div id="scoreBarFill" class="score-bar-fill"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="charts-grid" aria-label="Telemetry Charts">
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h2>Temperature</h2>
+                        <span>Ideal vs Actual (&deg;C)</span>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="tempChart" aria-label="Temperature Ideal versus Actual chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-panel">
+                    <div class="chart-header">
+                        <h2>Humidity</h2>
+                        <span>Ideal vs Actual (%)</span>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="humidityChart" aria-label="Humidity Ideal versus Actual chart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-panel chart-panel--wide">
+                    <div class="chart-header">
+                        <h2>Air Quality (MQ-2)</h2>
+                        <span>Clean reference vs Actual (ADC 0&ndash;4095)</span>
+                    </div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="airChart" aria-label="Air Quality Reference versus Actual chart"></canvas>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="script.js"></script>
 </body>
+</html>
